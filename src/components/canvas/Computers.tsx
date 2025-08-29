@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState, lazy } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
@@ -32,7 +32,7 @@ const Computers: React.FC<{ deviceType: DeviceType }> = ({ deviceType }) => {
         penumbra={1}
         intensity={1}
         castShadow
-        shadow-mapSize={1024}
+        shadow-mapSize={512}
       />
       <pointLight intensity={1} />
       <primitive
@@ -47,6 +47,7 @@ const Computers: React.FC<{ deviceType: DeviceType }> = ({ deviceType }) => {
 
 const ComputersCanvas = () => {
   const [deviceType, setDeviceType] = useState<DeviceType>("desktop");
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const getDeviceType = (width: number): DeviceType => {
     if (width <= 640) return "mobile";
@@ -62,14 +63,26 @@ const ComputersCanvas = () => {
     return () => window.removeEventListener("resize", updateType);
   }, []);
 
+  // Optimize DPR based on device performance
+  const getOptimizedDPR = () => {
+    if (deviceType === "mobile") return [1];
+    if (deviceType === "tablet") return [1, 1.5];
+    return [1, 2];
+  };
+
   return (
     <>
       <Canvas
-        frameloop="always"
+        frameloop="demand"
         shadows
-        dpr={[1, 2]}
+        dpr={getOptimizedDPR()}
         camera={{ position: [20, 3, 5], fov: deviceType === "mobile" ? 30 : deviceType === "tablet" ? 28 : 25 }}
-        gl={{ preserveDrawingBuffer: true }}
+        gl={{ 
+          preserveDrawingBuffer: true,
+          antialias: deviceType !== "mobile",
+          powerPreference: "high-performance"
+        }}
+        onCreated={() => setIsLoaded(true)}
       >
         <Suspense fallback={<CanvasLoader />}>
           <OrbitControls
@@ -78,7 +91,7 @@ const ComputersCanvas = () => {
             maxPolarAngle={Math.PI / 2}
             minPolarAngle={Math.PI / 2}
             autoRotate
-            autoRotateSpeed={deviceType === "mobile" ? 4.5 : 6.0}
+            autoRotateSpeed={deviceType === "mobile" ? 3.0 : 4.0}
           />
           <Computers deviceType={deviceType} />
         </Suspense>

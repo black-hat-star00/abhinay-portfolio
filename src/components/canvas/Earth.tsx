@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
@@ -13,17 +13,33 @@ const Earth = () => {
 };
 
 const EarthCanvas = () => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkDevice = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkDevice();
+    window.addEventListener('resize', checkDevice);
+    return () => window.removeEventListener('resize', checkDevice);
+  }, []);
+
   return (
     <Canvas
       shadows
       frameloop="demand"
-      dpr={[1, 2]}
-      gl={{ preserveDrawingBuffer: true }}
+      dpr={isMobile ? [1] : [1, 1.5]}
+      gl={{ 
+        preserveDrawingBuffer: true,
+        antialias: !isMobile,
+        powerPreference: "default"
+      }}
       camera={{
-        fov: 45,
+        fov: isMobile ? 35 : 45,
         near: 0.1,
         far: 200,
-        position: [-4, 3, 6],
+        position: isMobile ? [-3, 2, 4] : [-4, 3, 6],
       }}
     >
       <Suspense fallback={<CanvasLoader />}>
@@ -33,9 +49,9 @@ const EarthCanvas = () => {
           enableZoom={false}
           maxPolarAngle={Math.PI / 2}
           minPolarAngle={Math.PI / 2}
+          autoRotateSpeed={isMobile ? 2.0 : 3.0}
         />
         <Earth />
-
         <Preload all />
       </Suspense>
     </Canvas>
