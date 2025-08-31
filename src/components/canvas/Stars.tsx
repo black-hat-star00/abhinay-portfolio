@@ -56,7 +56,7 @@ const StarsCanvas = () => {
       <Canvas 
         camera={{ position: [0, 0, 1] }}
         frameloop="demand"
-        dpr={[1]}
+        dpr={1}
         gl={{ 
           antialias: false,
           powerPreference: "default"

@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 
 import { styles } from "../../constants/styles";
 import { ComputersCanvas } from "../canvas";
@@ -7,6 +8,29 @@ import { textVariant, fadeIn } from "../../utils/motion";
 import Typewriter from "../atoms/Typewriter";
 
 const Hero = () => {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Give time for the page to load properly
+    setTimeout(() => setIsLoading(false), 500);
+  }, []);
+
+  // Show loading state initially
+  if (isLoading) {
+    return (
+      <section className={`relative mx-auto h-screen w-full`}>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center text-white">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#915EFF] to-[#4C1D95] flex items-center justify-center animate-pulse">
+              <span className="text-2xl">🚀</span>
+            </div>
+            <p className="text-lg font-semibold">Loading Portfolio...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={`relative mx-auto h-screen w-full`}>
       <motion.div
@@ -40,7 +64,10 @@ const Hero = () => {
         </div>
       </motion.div>
 
-      <ComputersCanvas />
+      {/* Always try to render 3D canvas, with error handling */}
+      <div className="absolute inset-0">
+        <ComputersCanvas />
+      </div>
     </section>
   );
 };

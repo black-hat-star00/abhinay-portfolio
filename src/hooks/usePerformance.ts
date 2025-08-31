@@ -19,7 +19,7 @@ export const usePerformance = () => {
     const checkDeviceCapabilities = () => {
       const isLowEnd = 
         navigator.hardwareConcurrency <= 4 || 
-        navigator.deviceMemory <= 4 ||
+        (navigator as any).deviceMemory <= 4 ||
         window.innerWidth <= 480;
       
       return isLowEnd;

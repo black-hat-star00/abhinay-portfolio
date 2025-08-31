@@ -1,3 +1,4 @@
+
 import { BrowserRouter } from "react-router-dom";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { config } from "./constants/config";
@@ -14,6 +15,7 @@ const StarsCanvas = lazy(() => import("./components/canvas/Stars"));
 const SparkleCursor = lazy(() => import("./components/layout/SparkleCursor"));
 const PerformanceIndicator = lazy(() => import("./components/atoms/PerformanceIndicator"));
 
+// Simple loading component
 const SectionLoader = () => (
   <div className="flex items-center justify-center h-32">
     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#915EFF]"></div>
@@ -21,30 +23,43 @@ const SectionLoader = () => (
 );
 
 const App = () => {
-  const [isLoaded, setIsLoaded] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [isSafeToRender, setIsSafeToRender] = useState(false);
 
   useEffect(() => {
     if (document.title !== config.html.title) {
       document.title = config.html.title;
     }
 
-    // Check device type
+    // Check device type and safety
     const checkDevice = () => {
-      setIsMobile(window.innerWidth <= 768);
+      const mobile = window.innerWidth <= 768;
+      setIsMobile(mobile);
+      
+      // Shorter delay for better user experience
+      setTimeout(() => setIsSafeToRender(true), 300);
     };
     
     checkDevice();
     window.addEventListener('resize', checkDevice);
     
-    // Set loaded state after initial render
-    const timer = setTimeout(() => setIsLoaded(true), 100);
-    
-    return () => {
-      window.removeEventListener('resize', checkDevice);
-      clearTimeout(timer);
-    };
+    return () => window.removeEventListener('resize', checkDevice);
   }, []);
+
+  // Don't render anything until it's safe
+  if (!isSafeToRender) {
+    return (
+      <div className="bg-primary h-screen w-full flex items-center justify-center">
+        <div className="text-center text-white">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#915EFF] to-[#4C1D95] flex items-center justify-center animate-pulse">
+            <span className="text-2xl">🚀</span>
+          </div>
+          <p className="text-lg font-semibold">Loading Portfolio...</p>
+          <p className="text-sm text-gray-300 mt-2">Optimizing for your device</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <BrowserRouter>
@@ -54,9 +69,12 @@ const App = () => {
           <PerformanceIndicator />
         </Suspense>
         
-        <Suspense fallback={null}>
-          <StarsCanvas />
-        </Suspense>
+        {/* Stars background - only on larger screens */}
+        {!isMobile && (
+          <Suspense fallback={null}>
+            <StarsCanvas />
+          </Suspense>
+        )}
         
         <Suspense fallback={null}>
           <SparkleCursor />

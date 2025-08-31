@@ -29,7 +29,7 @@ const EarthCanvas = () => {
     <Canvas
       shadows
       frameloop="demand"
-      dpr={isMobile ? [1] : [1, 1.5]}
+      dpr={isMobile ? 1 : [1, 1.5]}
       gl={{ 
         preserveDrawingBuffer: true,
         antialias: !isMobile,
